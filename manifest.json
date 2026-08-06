@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "store": "ghcr.io/virtool/examples",
   "image": "ghcr.io/virtool/examples",
   "files": [
@@ -22,6 +22,24 @@
         "evidence": "Seven records: AtChr1-AtChr5, mitochondria, chloroplast. Deflines read 'CHROMOSOME dumped from ADB: Feb/3/09; last updated: 2007-12-20'. Gzip header records original name 'arabidopsis_thaliana.fa'."
       },
       "note": "Subtraction reference for host-read removal. Byte-identical to the historical fixture committed in workflow-nuvs, workflow-pathoscope and workflow-create-subtraction, so migrating to this blob changes nothing for those tests."
+    },
+    {
+      "path": "subtractions/arabidopsis_thaliana.min.fa.gz",
+      "size": 596751,
+      "sha256": "0f6649914bcbe14f54479302c40fc3c2c61a19d13080c907b21d9f3e6e0a5347",
+      "content": {
+        "encoding": "gzip",
+        "size": 2034210,
+        "sha256": "7bd2a5e8f343f4ae3f0747e4d5e65598f388e99d2425b3121a4227b80b278557"
+      },
+      "records": 7,
+      "provenance": {
+        "kind": "derived",
+        "upstream": "scripts/minimize.sh subtractions/arabidopsis_thaliana.fa.gz (sha256 5863f1ff9f838b2c5056bb8771b3b369dd22e095ccf127bb5cc1315b4739579a), --total 2000000 --min 500 --whole 400000 --max-n 0.02 --stride 0 --line 60 --annotate",
+        "upstream_verified": true,
+        "evidence": "7 records, same names and order as the source: AtChr1-AtChr5, mitochondria, chloroplast. Each is a single contiguous window starting at offset 0 of its source record: AtChr1 377605/30427671 bp, AtChr2 244454/19698289 bp, AtChr3 291135/23459830 bp, AtChr4 230639/18585056 bp, AtChr5 334764/26975502 bp, mitochondria 366924/366924 bp (whole, under --whole), chloroplast 154478/154478 bp (whole, under --whole). 1999999 of 2000000 target bases, GC 0.3917 against a source GC of 0.3606. Full offsets and per-record stats are recorded in the minimize.sh --report output. Deterministic: same source and options reproduce these exact bytes."
+      },
+      "note": "Test-sized Arabidopsis subtraction for workflow tests. Minimized from subtractions/arabidopsis_thaliana.fa.gz; keeps 98.5% of that fixture's host alignment rate against unmapped_otus.fq (nuvs subtraction step) from 1.67% of its sequence. See README \"Minimizing a genome\" for the measurement."
     },
     {
       "path": "subtractions/fragaria_vesca.fa.gz",
