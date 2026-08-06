@@ -1,0 +1,25 @@
+# Fixture bytes are NEVER committed to this repository.
+#
+# They live in a content-addressed blob store in ghcr, keyed by sha256, and are
+# described by manifest.json. `scripts/fetch.sh` materializes them locally.
+#
+# Committing them would defeat the entire design: the payload only grows, and a
+# git repository is the wrong store for hundreds of megabytes of read sets.
+
+# Local working copy of fixture data, and the assembled build context.
+/data/
+/context/
+
+# Belt and braces: never commit these by extension, wherever they land.
+*.bam
+*.bt2
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.hmm
+*.sam

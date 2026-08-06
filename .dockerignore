@@ -1,0 +1,5 @@
+# The build context is only ever the assembled fixture tree. Everything else --
+# scripts, manifest, git history, and the local data/ working copy -- stays out,
+# so the image cannot accidentally gain a file nobody declared.
+*
+!context

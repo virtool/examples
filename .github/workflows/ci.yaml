@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - "main"
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+
+jobs:
+  commitlint:
+    name: Commitlint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: commitlint
+        uses: wagoid/commitlint-github-action@v6
+
+  manifest:
+    name: Manifest
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Valid JSON
+        run: jq empty manifest.json
+
+      - name: Version is semver
+        run: |
+          version=$(jq -r '.version' manifest.json)
+          echo "manifest version: $version"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+            { echo "::error::version '$version' is not a three-part semver"; exit 1; }
+
+      - name: Paths are unique, relative and safe
+        run: |
+          jq -r '.files[].path' manifest.json | sort > /tmp/paths
+          if [ "$(wc -l < /tmp/paths)" != "$(sort -u /tmp/paths | wc -l)" ]; then
+            echo "::error::duplicate paths in manifest"
+            uniq -d /tmp/paths
+            exit 1
+          fi
+          if grep -qE '^/|\.\.' /tmp/paths; then
+            echo "::error::absolute or traversing path in manifest"
+            grep -nE '^/|\.\.' /tmp/paths
+            exit 1
+          fi
+
+      - name: Hashes and sizes are well formed
+        run: |
+          bad=$(jq -r '
+            .files[]
+            | select((.sha256 | test("^[0-9a-f]{64}$") | not) or (.size <= 0))
+            | .path
+          ' manifest.json)
+          if [ -n "$bad" ]; then
+            echo "::error::malformed sha256 or size"
+            echo "$bad"
+            exit 1
+          fi
+
+      - name: Report unreviewed provenance
+        run: |
+          jq -r '
+            .files[]
+            | select(.provenance.kind == "unknown")
+            | "  \(.path)"
+          ' manifest.json > /tmp/unknown
+          if [ -s /tmp/unknown ]; then
+            echo "::warning::fixtures with unwritten provenance:"
+            cat /tmp/unknown
+          fi
+
+  scripts:
+    name: Scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Install mise
+        uses: jdx/mise-action@v4.2.3
+      - name: Syntax
+        run: for s in scripts/*.sh; do bash -n "$s"; done
+      - name: Shellcheck
+        run: shellcheck --severity=warning scripts/*.sh
+
+  blobs:
+    name: Blobs present in store
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install mise
+        uses: jdx/mise-action@v4.2.3
+
+      # Reads from ghcr are anonymous, so this needs no credentials. It exists
+      # to catch the common mistake of committing a manifest entry without
+      # running scripts/push.sh -- which would otherwise fail at release time,
+      # long after the change was reviewed.
+      - name: Every manifest entry resolves in the store
+        run: |
+          store=$(jq -r '.store' manifest.json)
+          missing=0
+          while read -r path sha; do
+            if oras manifest fetch "$store:sha256-$sha" > /dev/null 2>&1; then
+              echo "ok      $path"
+            else
+              echo "::error::$path is in the manifest but not in the store (sha256-$sha)"
+              missing=1
+            fi
+          done < <(jq -r '.files[] | "\(.path) \(.sha256)"' manifest.json)
+          exit $missing

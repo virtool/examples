@@ -1,0 +1,8 @@
+[tools]
+# oras is the client for the content-addressed blob store in ghcr. It is only
+# used to push and fetch fixture bytes; the published image is built by Docker
+# from a FROM scratch Dockerfile. Pinned exactly so releases are reproducible.
+oras = "1.3.3"
+
+# Linting for the release scripts. Pinned so CI and a local run agree.
+shellcheck = "0.11.0"

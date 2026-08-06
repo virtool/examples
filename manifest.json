@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "store": "ghcr.io/virtool/examples-blobs",
+  "image": "ghcr.io/virtool/examples",
+  "files": [
+    {
+      "path": "subtractions/arabidopsis_thaliana.fa.gz",
+      "size": 36461731,
+      "sha256": "5863f1ff9f838b2c5056bb8771b3b369dd22e095ccf127bb5cc1315b4739579a",
+      "content": {
+        "encoding": "gzip",
+        "size": 121662764,
+        "sha256": "32812f90f760935adcacd09875ddd394447541921207fbae5a8c4946da7b223c"
+      },
+      "records": 7,
+      "provenance": {
+        "kind": "virtool-upload",
+        "exported": "2019-12-04",
+        "upstream": "TAIR, Arabidopsis thaliana chromosome set",
+        "upstream_verified": false,
+        "evidence": "Seven records: AtChr1-AtChr5, mitochondria, chloroplast. Deflines read 'CHROMOSOME dumped from ADB: Feb/3/09; last updated: 2007-12-20'. Gzip header records original name 'arabidopsis_thaliana.fa'."
+      },
+      "note": "Subtraction reference for host-read removal. Byte-identical to the historical fixture committed in workflow-nuvs, workflow-pathoscope and workflow-create-subtraction, so migrating to this blob changes nothing for those tests."
+    },
+    {
+      "path": "subtractions/fragaria_vesca.fa.gz",
+      "size": 64293223,
+      "sha256": "0a6e42398b66b39d21a8b508dac779546406f8f5c9ed0c0d059f500ed4d52db9",
+      "content": {
+        "encoding": "gzip",
+        "size": 223874443,
+        "sha256": "fc31e870efde9d74e6709ab39044726db1b0d12fa559251e4edf7dd8f9e0c72e"
+      },
+      "records": 256,
+      "provenance": {
+        "kind": "virtool-upload",
+        "exported": "2019-12-04",
+        "upstream": "Fragaria vesca (woodland strawberry) assembly",
+        "upstream_verified": false,
+        "evidence": "256 scaffold records named scfNNNNNNN. Gzip header records original name 'fragaria_vesca.fa'."
+      },
+      "note": "Subtraction reference for strawberry samples."
+    },
+    {
+      "path": "subtractions/prunus_persica.fa.gz",
+      "size": 67995063,
+      "sha256": "4467df258b7011f01b29b75b365bb10e255b79fed045c475f6bfd4af38788a4d",
+      "content": {
+        "encoding": "gzip",
+        "size": 231364030,
+        "sha256": "5035464b59b8a8f0e34b6442e5bd9958b483a208775b55b154226809bc4e3898"
+      },
+      "records": 204,
+      "provenance": {
+        "kind": "virtool-composite",
+        "exported": "2019-12-04",
+        "upstream": "Prunus persica (peach) assembly scaffolds, plus plastid sequences drawn from a Virtool reference",
+        "upstream_verified": false,
+        "evidence": "204 records. The first two are Virtool sequence records, not assembly deflines: 'Prunus tomentosa plastid|Unnamed Isolate|ugwkr4if|158356' and 'Prunus persica chloroplast|Unnamed Isolate|mcq8obug|157790'. The remainder are scaffold_N. Gzip header records original name 'prunus_persica.fa'."
+      },
+      "note": "Subtraction reference for peach samples. Virtool requires a subtraction to bundle plastid sequences, and the Prunus persica assembly does not ship them, so a chloroplast and a Prunus tomentosa plastid were added from a Virtool reference. The composite is deliberate and correct. Do not 'fix' this fixture by re-downloading the assembly on its own -- that would produce a subtraction Virtool cannot use."
+    },
+    {
+      "path": "subtractions/solanum_lycopersicum.fa.gz",
+      "size": 60264750,
+      "sha256": "a3a87d32d04225f4921db00a6dd1a951596ad52d237de77f5b887a08446c5362",
+      "content": {
+        "encoding": "gzip",
+        "size": 579833159,
+        "sha256": "148759bb3b1b935ba5d7073e0f9f75a0398b9821766ceb228416b5de3234fe42"
+      },
+      "records": 13,
+      "provenance": {
+        "kind": "virtool-upload",
+        "exported": "2019-12-04",
+        "upstream": "Sol Genomics Network, Solanum lycopersicum genome build",
+        "upstream_verified": false,
+        "evidence": "13 records, S.lycopersicum-chr00 through chr12, deflines of the form 'generated_from_agp_file:chrNN.vNN.agp'. Gzip header records original name 'solanum_lycopersicum.fa'."
+      },
+      "note": "Subtraction reference for tomato samples. Largest of the four uncompressed at 580 MB."
+    }
+  ]
+}
