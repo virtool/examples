@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    name: Publish
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install mise
+        uses: jdx/mise-action@v4.2.3
+
+      # The tag and the manifest must agree. Without this, a rebuild of an old
+      # tag against a newer manifest would publish different content under a
+      # reference that is supposed to be immutable.
+      - name: Tag matches manifest version
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          manifest_version=$(jq -r '.version' manifest.json)
+          echo "tag:      $tag_version"
+          echo "manifest: $manifest_version"
+          if [ "$tag_version" != "$manifest_version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match manifest version $manifest_version"
+            exit 1
+          fi
+          {
+            echo "VERSION=$tag_version"
+            echo "MAJOR=${tag_version%%.*}"
+            echo "MINOR=${tag_version%.*}"
+          } >> "$GITHUB_ENV"
+
+      - name: Fetch and verify fixtures
+        run: scripts/fetch.sh
+
+      - name: Setup Docker
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        run: |
+          image=$(jq -r '.image' manifest.json)
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build --load -t "$image:$VERSION" .
+
+      # Verified before anything is pushed. A published tag is immutable in
+      # practice -- consumers pin it -- so a bad release cannot be taken back.
+      - name: Verify image against manifest
+        run: scripts/verify.sh "$IMAGE:$VERSION"
+
+      - name: Log in to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        run: |
+          for tag in "$VERSION" "$MINOR" "$MAJOR" latest; do
+            docker tag "$IMAGE:$VERSION" "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+
+      - name: Record digest
+        run: |
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$VERSION")
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+          {
+            echo "## \`$IMAGE:$VERSION\`"
+            echo
+            echo "Pin the full version in a Dockerfile, never \`latest\`:"
+            echo
+            echo '```dockerfile'
+            echo "COPY --from=$IMAGE:$VERSION /data/subtractions ./example/subtractions"
+            echo '```'
+            echo
+            echo "For immutability, pin the digest:"
+            echo
+            echo '```'
+            echo "$digest"
+            echo '```'
+            echo
+            echo "### Contents"
+            echo
+            echo "| Path | Size | sha256 |"
+            echo "| --- | ---: | --- |"
+            jq -r '.files[] | "| `\(.path)` | \(.size) | `\(.sha256[0:12])` |"' manifest.json
+          } > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create release
+        run: gh release create "$GITHUB_REF_NAME" --title "$VERSION" --notes-file release-notes.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
