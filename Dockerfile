@@ -17,4 +17,9 @@
 
 FROM scratch
 
+# Links the published package to this repository on GitHub. Without it the
+# package does not appear under the repo and cannot inherit its access
+# settings.
+LABEL org.opencontainers.image.source="https://github.com/virtool/examples"
+
 COPY context/data /data

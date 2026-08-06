@@ -18,6 +18,11 @@ CONTEXT_DIR="${CONTEXT_DIR:-$REPO_ROOT/context}"
 
 ORAS="${ORAS:-oras}"
 
+# Recorded on every pushed artifact as org.opencontainers.image.source. GitHub
+# uses it to link the package to this repository; without it the package is
+# only reachable from the org-wide package list.
+SOURCE_URL="${SOURCE_URL:-https://github.com/virtool/examples}"
+
 die() {
 	printf 'error: %s\n' "$*" >&2
 	exit 1
